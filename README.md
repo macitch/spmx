@@ -282,7 +282,7 @@ swift test
 
 ## Status
 
-This source tree targets **v0.2.0**. Published versions are listed on the [releases page](https://github.com/macitch/spmx/releases); see [CHANGELOG.md](./CHANGELOG.md) for changes, including the SPMXCore API migration. Please [report issues](https://github.com/macitch/spmx/issues) with manifests or project layouts that fail.
+This source tree targets **v0.2.1**. Published versions are listed on the [releases page](https://github.com/macitch/spmx/releases); see [CHANGELOG.md](./CHANGELOG.md) for changes, including the SPMXCore API migration. Please [report issues](https://github.com/macitch/spmx/issues) with manifests or project layouts that fail.
 
 See [ROADMAP.md](./ROADMAP.md) for what's planned through v1.0.
 

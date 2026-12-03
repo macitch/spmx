@@ -4,6 +4,8 @@ All notable changes to [`spmx`](https://github.com/macitch/spmx) are documented 
 
 ## [Unreleased]
 
+## [0.2.1] — 2026-12-03
+
 ### Fixed
 
 - Bound subprocess shutdown on timeout and task cancellation: signal an isolated process group, escalate to SIGKILL after one second, and limit final output drainage to 250 ms.

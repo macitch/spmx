@@ -6,15 +6,15 @@ Keep the five dependency commands focused: `add`, `remove`, `outdated`, `why`, a
 
 SwiftPM already provides dependency-addition commands, resolution, updates, and dependency-tree output. spmx's value is combining catalog lookup, version and product selection, target wiring, and dependency inspection. See the [README](README.md) for the current command reference and [CHANGELOG](CHANGELOG.md) for implementation history.
 
-This plan was checked against the source and published releases on **2026-09-22**. Future milestones describe intended work, not features already available or release-date commitments.
+This plan was checked against the source and published releases on **2026-12-03**. Future milestones describe intended work, not features already available or release-date commitments.
 
 ## Current baseline
 
 | Area | Verified status |
 |------|-----------------|
-| Published version | [v0.2.0](https://github.com/macitch/spmx/releases/tag/v0.2.0) is published with a universal macOS archive and SHA-256 checksum. |
-| Source | The release tag points to `ccd0a756ad272e3652e7134bbc8ff4eb38739383`, containing the fixes merged in [PR #1](https://github.com/macitch/spmx/pull/1). Its CI passed. |
-| Installation | The [Homebrew tap](https://github.com/macitch/homebrew-spmx/blob/main/Formula/spmx.rb) now points to 0.2.0. Mint and source installations are also available. |
+| Published version | [v0.2.1](https://github.com/macitch/spmx/releases/tag/v0.2.1) is published with a universal macOS archive and SHA-256 checksum. |
+| Source | The release tag points to `036d121deb5ac4f2a68137b1683fc2a153c6f6a2`, containing the subprocess fixes merged in [PR #3](https://github.com/macitch/spmx/pull/3). Its CI passed, and all 389 tests in 52 suites pass locally. |
+| Installation | The [Homebrew tap](https://github.com/macitch/homebrew-spmx/blob/main/Formula/spmx.rb) now points to 0.2.1. Mint and source installations are also available. |
 | CI | [Source CI](.github/workflows/ci.yml) builds and tests on `macos-15` using the runner's selected Swift toolchain. [Tap CI](https://github.com/macitch/homebrew-spmx/blob/main/.github/workflows/test.yml) installs and smoke-tests the packaged executable on Apple Silicon and Intel macOS 15. A broader toolchain/runtime matrix and automated publication remain planned. |
 
 The current source supports:

@@ -7,3 +7,14 @@ xcuserdata/
 DerivedData/
 .netrc
 Package.resolved
+
+# Local drafts and release artifacts
+*.tar.gz
+SHA256SUMS
+SPMX_DEEP_REVIEW*.md
+spmx-project-overview.md
+medium-article-*.md
+forums-post-draft.md
+homebrew-formula-draft/
+demo.tape
+demo.gif

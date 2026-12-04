@@ -11,6 +11,8 @@ Created by [Petrit Vosha](https://github.com/macitch) (macitch)
 
 `spmx` is a macOS CLI for finding, adding, removing, and inspecting Swift package dependencies. It combines package-name lookup, version selection, and target wiring in one command, and helps you see which dependencies are outdated or why a package is in your graph.
 
+![spmx adding a package by name, listing outdated dependencies, tracing a dependency, and previewing a removal](Assets/spmx-demo.gif)
+
 ```bash
 spmx search alamofire
 spmx add Alamofire --product Alamofire

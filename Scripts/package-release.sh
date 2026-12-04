@@ -33,7 +33,8 @@ trap 'rm -rf "$STAGE"' EXIT
 cp "$BIN" LICENSE README.md CHANGELOG.md "$STAGE/"
 
 ARCHIVE="spmx-$VERSION-macos.tar.gz"
-tar -czf "$ARCHIVE" -C "$STAGE" spmx LICENSE README.md CHANGELOG.md
+# COPYFILE_DISABLE keeps macOS from adding "._" metadata files to the archive.
+COPYFILE_DISABLE=1 tar -czf "$ARCHIVE" -C "$STAGE" spmx LICENSE README.md CHANGELOG.md
 shasum -a 256 "$ARCHIVE" | tee SHA256SUMS
 
 echo "Packaged $ARCHIVE ($ARCHS)"

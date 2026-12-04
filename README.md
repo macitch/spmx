@@ -7,7 +7,7 @@
 
 > Dependency tools for Swift Package Manager.
 
-Created by [macitch](https://github.com/macitch)
+Created by [Petrit Vosha](https://github.com/macitch) (macitch)
 
 `spmx` is a macOS CLI for finding, adding, removing, and inspecting Swift package dependencies. It combines package-name lookup, version selection, and target wiring in one command, and helps you see which dependencies are outdated or why a package is in your graph.
 
@@ -37,6 +37,8 @@ SwiftPM already includes `add-dependency` and [`add-target-dependency`](https://
 | Compare pinned versions with remote tags     | `spmx outdated`                               |
 | Trace paths to a dependency                  | `spmx why`                                    |
 | Search the package catalog by name           | `spmx search`                                 |
+
+If you only need outdated checks, [swift-outdated](https://github.com/kiliankoe/swift-outdated) is an established alternative that is available in Homebrew core.
 
 ## Install
 
@@ -81,8 +83,8 @@ spmx add Alamofire --exact 5.11.2 --product Alamofire  # pin exactly
 spmx add swift-collections --branch main --product Collections  # track a branch
 spmx add https://github.com/me/fork.git   # use URL directly (bypasses catalog)
 spmx add Kingfisher --target MyAppTests   # wire into a specific target
-spmx add swift-argument-parser --url https://github.com/apple/swift-argument-parser.git
-                                          # disambiguate when multiple repos match
+spmx add Core --url https://github.com/your-org/Core.git
+                                          # disambiguate when several owners share a name
 ```
 
 **How name resolution works:** names are matched case-insensitively against repository identities in the [Swift Package Index](https://swiftpackageindex.com) catalog. An unambiguous exact match wins, followed by an unambiguous prefix match. When several repositories share a name, such as an original and its forks, the one owned by `apple` or `swiftlang` is used; `add` prints the repository it resolved to. Other ambiguous names prompt for a choice in an interactive terminal; use `--url` in scripts. URLs such as `https://host/owner/repo.git` and `git@host:owner/repo.git` bypass the catalog, including for private repositories and forks.
@@ -269,22 +271,26 @@ On timeout or task cancellation, spmx asks the subprocess group to terminate, al
 
 ## Requirements
 
-- macOS 13+
+- macOS 13 or later. CI runs on macOS 15; earlier versions are not tested at runtime.
 - Swift 6.0 or newer to build from source (for example, Xcode 16+)
 - `swift` on `PATH` for `why` and the default resolution step in `add` / `remove`
 - `git` on `PATH` (used for version discovery and package metadata fetching)
 
 ## Tests
 
-`Scripts/smoke-test.sh` runs the first-run commands against an installed `spmx` in a throwaway package. It needs network access.
-
 ```bash
 swift test
 ```
 
+`Scripts/smoke-test.sh` runs the first-run commands against an installed `spmx` in a throwaway package. It needs network access.
+
+```bash
+Scripts/smoke-test.sh
+```
+
 ## Status
 
-This source tree targets **v0.3.0**. Published versions are listed on the [releases page](https://github.com/macitch/spmx/releases); see [CHANGELOG.md](./CHANGELOG.md) for changes, including the SPMXCore API migration. Please [report issues](https://github.com/macitch/spmx/issues) with manifests or project layouts that fail.
+This source tree targets **v0.3.0**. Published versions are listed on the [releases page](https://github.com/macitch/spmx/releases); see [CHANGELOG.md](./CHANGELOG.md) for changes. Please [report issues](https://github.com/macitch/spmx/issues) with manifests or project layouts that fail.
 
 See [ROADMAP.md](./ROADMAP.md) for what's planned through v1.0.
 

@@ -60,6 +60,21 @@ struct TableRendererTests {
         }
     }
 
+    @Test("same-major drift is labelled as minor or patch")
+    func sameMajorDriftIsNamed() {
+        let renderer = TableRenderer(colorEnabled: false)
+        let patchRow = OutdatedRow(
+            identity: "swift-log",
+            current: "1.5.3",
+            latest: "1.5.4",
+            status: .behindMinorPatch,
+            note: nil
+        )
+        let out = renderer.render([row1, patchRow])
+        #expect(out.contains("behind (minor)"), "missing minor label in:\n\(out)")
+        #expect(out.contains("behind (patch)"), "missing patch label in:\n\(out)")
+    }
+
     @Test("plain rendering emits no ANSI escape sequences")
     func plainRenderingHasNoAnsi() {
         let renderer = TableRenderer(colorEnabled: false)

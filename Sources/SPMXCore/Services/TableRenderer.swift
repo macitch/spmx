@@ -88,10 +88,27 @@ public struct TableRenderer: Sendable {
     private func statusLabel(for row: OutdatedRow) -> String {
         switch row.status {
         case .upToDate:         return "up to date"
-        case .behindMinorPatch: return "behind"
+        case .behindMinorPatch: return minorPatchLabel(for: row)
         case .behindMajor:      return "behind (major)"
         case .pinnedToBranch:   return "on branch"
         case .unknown:          return "unknown"
+        }
+    }
+
+    /// Names the drift for a same-major row so it reads like `behind (major)`.
+    /// Falls back to plain "behind" when either version is not a semver.
+    private func minorPatchLabel(for row: OutdatedRow) -> String {
+        guard let latestRaw = row.latest,
+              let current = Semver(row.current),
+              let latest = Semver(latestRaw),
+              let drift = current.drift(to: latest) else {
+            return "behind"
+        }
+        switch drift {
+        case .major:      return "behind (major)"
+        case .minor:      return "behind (minor)"
+        case .patch:      return "behind (patch)"
+        case .prerelease: return "behind (prerelease)"
         }
     }
 

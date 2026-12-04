@@ -140,6 +140,48 @@ struct PackageListResolverTests {
         }
     }
 
+    @Test("a canonical owner wins over same-named forks")
+    func canonicalOwnerWinsOverForks() async throws {
+        let urls = [
+            "https://github.com/FluidGroup/swift-collections.git",
+            "https://github.com/apple/swift-collections.git",
+            "https://github.com/ShaftUI/swift-collections.git",
+        ]
+        let data = try JSONEncoder().encode(urls)
+        let resolver = PackageListResolver(
+            cacheFile: tempCacheFile(),
+            fetcher: { _ in data }
+        )
+        let match = try await resolver.resolve(name: "swift-collections")
+        #expect(match.identity == "swift-collections")
+        #expect(match.url == "https://github.com/apple/swift-collections.git")
+    }
+
+    @Test("canonicalMatch returns nil without a canonical owner")
+    func canonicalMatchNeedsCanonicalOwner() {
+        let candidates = [
+            PackageListResolver.Match(identity: "core", url: "https://github.com/org-a/Core.git"),
+            PackageListResolver.Match(identity: "core", url: "https://github.com/org-b/Core.git"),
+        ]
+        #expect(PackageListResolver.canonicalMatch(among: candidates) == nil)
+    }
+
+    @Test("canonicalMatch refuses when one canonical owner has several candidates")
+    func canonicalMatchRefusesDuplicateOwner() {
+        let candidates = [
+            PackageListResolver.Match(identity: "kit", url: "https://github.com/apple/kit.git"),
+            PackageListResolver.Match(identity: "kit", url: "https://github.com/apple/Kit.git"),
+        ]
+        #expect(PackageListResolver.canonicalMatch(among: candidates) == nil)
+    }
+
+    @Test("githubOwner reads the owner only from github.com URLs")
+    func githubOwnerParsing() {
+        #expect(PackageListResolver.githubOwner(of: "https://github.com/Apple/swift-nio.git") == "apple")
+        #expect(PackageListResolver.githubOwner(of: "https://gitlab.com/apple/swift-nio.git") == nil)
+        #expect(PackageListResolver.githubOwner(of: "https://github.com/apple") == nil)
+    }
+
     @Test("no match throws noMatch with the original query")
     func noMatch() async throws {
         let resolver = PackageListResolver(

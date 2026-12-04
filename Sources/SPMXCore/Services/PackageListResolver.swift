@@ -37,7 +37,9 @@ import Foundation
 /// Given a user query like `spmx add collections`, the rule is:
 ///
 /// 1. **Exact identity match wins** — `alamofire` → one entry has SPM identity
-///    `alamofire` → use it unconditionally.
+///    `alamofire` → use it unconditionally. When several entries share that
+///    identity (an original and its forks), the one owned by a `canonicalOwners`
+///    account wins; see `canonicalMatch(among:)`.
 /// 2. **Single prefix match wins** — `collectio` → only `swift-collections` starts
 ///    with it → use it.
 /// 3. **Otherwise refuse** and throw `.ambiguous` with the candidate list so the
@@ -239,9 +241,13 @@ public struct PackageListResolver: Sendable {
             return exacts[0]
         }
         if exacts.count > 1 {
-            // Rare but possible: two different owners publishing a package with
-            // the same last-path-component name. The SPM identity rule doesn't
-            // discriminate on owner, so we have to refuse.
+            // Several owners publish a package with the same last-path-component
+            // name, usually an original and its forks. The SPM identity rule doesn't
+            // discriminate on owner, so prefer a canonical owner when exactly one
+            // candidate has one, and refuse otherwise.
+            if let canonical = Self.canonicalMatch(among: exacts) {
+                return canonical
+            }
             throw Error.ambiguous(query: name, candidates: exacts)
         }
 
@@ -256,6 +262,47 @@ public struct PackageListResolver: Sendable {
 
         // 3. No hits.
         throw Error.noMatch(query: name)
+    }
+
+    // MARK: - Canonical owner preference
+
+    /// GitHub owners whose repository is treated as the original when several
+    /// catalog entries share one identity, in priority order.
+    ///
+    /// The list is short and fixed on purpose. Picking a repository on the user's
+    /// behalf is a trust decision: a looser heuristic (stars, "owner matches the
+    /// package name", first in the catalog) could be gamed by publishing a
+    /// look-alike repository. Everything outside this list still prompts or
+    /// requires `--url`.
+    public static let canonicalOwners: [String] = ["apple", "swiftlang"]
+
+    /// Returns the candidate owned by the highest-priority canonical owner, or `nil`
+    /// when no candidate has a canonical owner or one owner has several candidates.
+    static func canonicalMatch(among candidates: [Match]) -> Match? {
+        for owner in canonicalOwners {
+            let owned = candidates.filter { githubOwner(of: $0.url) == owner }
+            if owned.count == 1 {
+                return owned[0]
+            }
+            if owned.count > 1 {
+                return nil
+            }
+        }
+        return nil
+    }
+
+    /// Lowercased owner of a `https://github.com/<owner>/<repo>` URL, or `nil` for
+    /// any other host or path shape.
+    static func githubOwner(of url: String) -> String? {
+        guard let components = URLComponents(string: url),
+              components.host?.lowercased() == "github.com" else {
+            return nil
+        }
+        let parts = components.path.split(separator: "/", omittingEmptySubsequences: true)
+        guard parts.count == 2 else {
+            return nil
+        }
+        return parts[0].lowercased()
     }
 
     /// List all catalog entries whose identity contains the query as a substring.

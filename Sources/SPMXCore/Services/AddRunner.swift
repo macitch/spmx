@@ -375,6 +375,12 @@ public struct AddRunner: Sendable {
             }
         }
 
+        // Say which repository a bare name resolved to, so a wrong pick is visible
+        // before anything is written.
+        if options.url == nil, !Self.looksLikeURL(options.package) {
+            print("Resolved \(options.package) to \(resolvedURL)")
+        }
+
         // 2. Locate and load the local manifest.
         let manifestURL = try locateManifest(at: options.path)
         let editor: ManifestEditor
@@ -410,7 +416,13 @@ public struct AddRunner: Sendable {
             print(" failed")
             throw Error.fetchMetadataFailed(String(describing: error))
         }
-        print(" \(metadata.products.count) product(s) found")
+        if metadata.products.isEmpty, let explicit = options.product {
+            // Static discovery reads nothing when the manifest builds its product
+            // list dynamically. The supplied name is used as given.
+            print(" product list not readable statically; using --product \(explicit)")
+        } else {
+            print(" \(metadata.products.count) product(s) found")
+        }
 
         // 6. Pick product.
         let chosenProduct = try pickProduct(

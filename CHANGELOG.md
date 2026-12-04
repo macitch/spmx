@@ -4,6 +4,24 @@ All notable changes to [`spmx`](https://github.com/macitch/spmx) are documented 
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-04
+
+### Changed
+
+- `add` resolves a name shared by several repositories to the one owned by `apple` or `swiftlang` instead of prompting. Names with no such owner still prompt or need `--url`.
+- `add` prints the repository a bare name resolved to before editing the manifest.
+- `add` reports that the product list could not be read statically when `--product` is given and discovery finds nothing, instead of printing "0 product(s) found".
+- `outdated` labels same-major drift as `behind (minor)` or `behind (patch)`, matching `behind (major)`. JSON status values are unchanged.
+
+### Fixed
+
+- The version-fetcher tests wrote fixture tags into the real `~/Library/Caches/spmx/versions`. For five minutes after `swift test`, `spmx outdated` on the same machine could report a fixture version as the latest. Tests now use an isolated cache directory.
+
+### Added
+
+- `Scripts/smoke-test.sh`, a first-run check against an installed binary.
+- `Scripts/package-release.sh`, which builds the universal binary and packages it with LICENSE, README, and CHANGELOG.
+
 ## [0.2.1] — 2026-12-03
 
 ### Fixed

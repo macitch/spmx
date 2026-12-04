@@ -60,7 +60,7 @@ struct VersionFetcherTests {
         ccc\trefs/tags/1.1.5
         ddd\trefs/tags/2.0.0-beta.1
         """)
-        let fetcher = GitVersionFetcher(runner: fake, maxConcurrency: 4, cacheTTL: 0)
+        let fetcher = GitVersionFetcher(runner: fake, maxConcurrency: 4, cacheDirectory: isolatedCacheDirectory(), cacheTTL: 0)
         let pin = makePin(identity: "alamofire", url: "https://github.com/Alamofire/Alamofire.git")
 
         let results = await fetcher.latestVersions(for: [pin])
@@ -75,7 +75,7 @@ struct VersionFetcherTests {
         aaa\trefs/tags/1.0.0
         bbb\trefs/tags/2.0.0-beta.1
         """)
-        let fetcher = GitVersionFetcher(runner: fake, maxConcurrency: 4, includePrereleases: true, cacheTTL: 0)
+        let fetcher = GitVersionFetcher(runner: fake, maxConcurrency: 4, includePrereleases: true, cacheDirectory: isolatedCacheDirectory(), cacheTTL: 0)
         let pin = makePin(identity: "lib", url: "https://example.com/lib.git")
 
         let results = await fetcher.latestVersions(for: [pin])
@@ -88,7 +88,7 @@ struct VersionFetcherTests {
         aaa\trefs/tags/release-2024
         bbb\trefs/tags/nightly
         """)
-        let fetcher = GitVersionFetcher(runner: fake, cacheTTL: 0)
+        let fetcher = GitVersionFetcher(runner: fake, cacheDirectory: isolatedCacheDirectory(), cacheTTL: 0)
         let pin = makePin(identity: "lib", url: "https://example.com/lib.git")
 
         let results = await fetcher.latestVersions(for: [pin])
@@ -102,7 +102,7 @@ struct VersionFetcherTests {
             stdout: "",
             stderr: "fatal: repository not found"
         )
-        let fetcher = GitVersionFetcher(runner: fake, cacheTTL: 0)
+        let fetcher = GitVersionFetcher(runner: fake, cacheDirectory: isolatedCacheDirectory(), cacheTTL: 0)
         let pin = makePin(identity: "ghost", url: "https://example.com/ghost.git")
 
         let results = await fetcher.latestVersions(for: [pin])
@@ -116,7 +116,7 @@ struct VersionFetcherTests {
     @Test("skips local pins without shelling out")
     func skipsLocalPins() async {
         let fake = FakeProcessRunner(stdout: "")
-        let fetcher = GitVersionFetcher(runner: fake, cacheTTL: 0)
+        let fetcher = GitVersionFetcher(runner: fake, cacheDirectory: isolatedCacheDirectory(), cacheTTL: 0)
         let pin = ResolvedFile.Pin(
             identity: "local-lib",
             kind: .localSourceControl,
@@ -136,7 +136,7 @@ struct VersionFetcherTests {
     @Test("returns a result for every pin even at concurrency boundaries")
     func handlesMoreThanConcurrencyLimit() async {
         let fake = FakeProcessRunner(stdout: "aaa\trefs/tags/1.0.0")
-        let fetcher = GitVersionFetcher(runner: fake, maxConcurrency: 3, cacheTTL: 0)
+        let fetcher = GitVersionFetcher(runner: fake, maxConcurrency: 3, cacheDirectory: isolatedCacheDirectory(), cacheTTL: 0)
 
         let pins = (0..<10).map { i in
             makePin(identity: "lib\(i)", url: "https://example.com/lib\(i).git")
@@ -245,6 +245,7 @@ struct VersionFetcherTests {
         let fetcher = GitVersionFetcher(
             runner: fake,
             maxConcurrency: 2,
+            cacheDirectory: isolatedCacheDirectory(),
             cacheTTL: 0,
             onPinComplete: { completed, total in
                 Task { await collector.record(completed: completed, total: total) }
@@ -274,7 +275,7 @@ struct VersionFetcherTests {
         // return `.fetchFailed("cancelled")`. Without it, latestVersions would
         // sit forever.
         let fake = BlockingProcessRunner()
-        let fetcher = GitVersionFetcher(runner: fake, maxConcurrency: 4, cacheTTL: 0)
+        let fetcher = GitVersionFetcher(runner: fake, maxConcurrency: 4, cacheDirectory: isolatedCacheDirectory(), cacheTTL: 0)
         let pins = (0..<20).map { i in
             makePin(identity: "lib\(i)", url: "https://example.com/lib\(i).git")
         }
@@ -307,6 +308,7 @@ struct VersionFetcherTests {
     func progressCallbackNotCalledForEmpty() async {
         let collector = ProgressCollector()
         let fetcher = GitVersionFetcher(
+            cacheDirectory: isolatedCacheDirectory(),
             cacheTTL: 0,
             onPinComplete: { completed, total in
                 Task { await collector.record(completed: completed, total: total) }
@@ -319,6 +321,14 @@ struct VersionFetcherTests {
     }
 
     // MARK: - Helpers
+
+    /// A fresh cache directory per fetcher, so fixture tags never land in the
+    /// user's real `~/Library/Caches/spmx/versions`. A fetcher with `cacheTTL: 0`
+    /// skips cache reads but still writes what it fetched.
+    private func isolatedCacheDirectory() -> URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent("spmx-vf-isolated-\(UUID().uuidString)", isDirectory: true)
+    }
 
     private func makePin(identity: String, url: String) -> ResolvedFile.Pin {
         ResolvedFile.Pin(

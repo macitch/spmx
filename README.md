@@ -85,7 +85,7 @@ spmx add swift-argument-parser --url https://github.com/apple/swift-argument-par
                                           # disambiguate when multiple repos match
 ```
 
-**How name resolution works:** names are matched case-insensitively against repository identities in the [Swift Package Index](https://swiftpackageindex.com) catalog. An unambiguous exact match wins, followed by an unambiguous prefix match. Ambiguous names prompt for a choice in an interactive terminal; use `--url` in scripts. URLs such as `https://host/owner/repo.git` and `git@host:owner/repo.git` bypass the catalog, including for private repositories and forks.
+**How name resolution works:** names are matched case-insensitively against repository identities in the [Swift Package Index](https://swiftpackageindex.com) catalog. An unambiguous exact match wins, followed by an unambiguous prefix match. When several repositories share a name, such as an original and its forks, the one owned by `apple` or `swiftlang` is used; `add` prints the repository it resolved to. Other ambiguous names prompt for a choice in an interactive terminal; use `--url` in scripts. URLs such as `https://host/owner/repo.git` and `git@host:owner/repo.git` bypass the catalog, including for private repositories and forks.
 
 **Auto-detection:**
 
@@ -147,7 +147,7 @@ spmx outdated --refresh    # bypass the five-minute version cache
 spmx outdated --ignore swift-syntax --ignore swift-testing  # skip noisy packages
 ```
 
-Output is color-coded by drift severity: green for up-to-date, yellow for minor/patch behind, red for major behind. Respects the `NO_COLOR` environment variable.
+Output is color-coded by drift severity: green for up-to-date, yellow for `behind (minor)` and `behind (patch)`, red for `behind (major)`. Respects the `NO_COLOR` environment variable.
 
 `--exit-code` also exits 1 for branch pins and unknown results, including failed version lookups. Filters apply before this check. Other command errors can return non-zero regardless of this flag.
 
@@ -276,13 +276,15 @@ On timeout or task cancellation, spmx asks the subprocess group to terminate, al
 
 ## Tests
 
+`Scripts/smoke-test.sh` runs the first-run commands against an installed `spmx` in a throwaway package. It needs network access.
+
 ```bash
 swift test
 ```
 
 ## Status
 
-This source tree targets **v0.2.1**. Published versions are listed on the [releases page](https://github.com/macitch/spmx/releases); see [CHANGELOG.md](./CHANGELOG.md) for changes, including the SPMXCore API migration. Please [report issues](https://github.com/macitch/spmx/issues) with manifests or project layouts that fail.
+This source tree targets **v0.3.0**. Published versions are listed on the [releases page](https://github.com/macitch/spmx/releases); see [CHANGELOG.md](./CHANGELOG.md) for changes, including the SPMXCore API migration. Please [report issues](https://github.com/macitch/spmx/issues) with manifests or project layouts that fail.
 
 See [ROADMAP.md](./ROADMAP.md) for what's planned through v1.0.
 

@@ -6,6 +6,7 @@
  */
 
 import Foundation
+import os
 
 /// Finds the on-disk source directory for an SPM package that was resolved by Xcode.
 ///
@@ -58,9 +59,12 @@ import Foundation
 /// `checkoutDirectory` is called once per package in the graph walk, so we cache the
 /// resolved DerivedData root per project on first lookup. The cache lives for the
 /// lifetime of the locator instance.
-public final class XcodeCheckoutLocator: @unchecked Sendable {
+public final class XcodeCheckoutLocator: Sendable {
     private let derivedDataRoot: URL
-    private let fm: FileManager
+
+    /// Computed, not stored: `FileManager` is not `Sendable`, and storing one would
+    /// force this class back into `@unchecked Sendable`.
+    private var fm: FileManager { .default }
 
     /// Per-instance cache: project URL → resolved DerivedData entry, or `nil` if we
     /// looked and there isn't one. The `nil` result is also cached, so we don't
@@ -68,24 +72,21 @@ public final class XcodeCheckoutLocator: @unchecked Sendable {
     ///
     /// Keyed by canonicalized path string to avoid `/var` vs `/private/var` collisions.
     ///
-    /// `@unchecked Sendable` on the enclosing class is honest only because every
-    /// access to this dictionary goes through `cacheLock`. Bypass the lock and the
-    /// next concurrent caller (e.g. a `TaskGroup` doing parallel pin lookups) will
-    /// corrupt it silently. The lock is `os_unfair_lock`.
-    private var derivedDataCache: [String: URL?] = [:]
-    private var cacheLock = os_unfair_lock()
+    /// The lock owns the dictionary, so it cannot be read or written without it.
+    /// `OSAllocatedUnfairLock` heap-allocates the underlying lock; a plain
+    /// `os_unfair_lock` stored property has no stable address in Swift.
+    private let derivedDataCache = OSAllocatedUnfairLock<[String: URL?]>(initialState: [:])
 
     /// - Parameter derivedDataRoot: Override for tests. Defaults to the custom
     ///   DerivedData location from Xcode preferences (if configured), falling back
     ///   to `~/Library/Developer/Xcode/DerivedData`.
     public init(derivedDataRoot: URL? = nil) {
-        self.fm = .default
         if let derivedDataRoot {
             self.derivedDataRoot = derivedDataRoot
         } else if let custom = XcodePreferences.customDerivedDataLocation() {
             self.derivedDataRoot = custom
         } else {
-            let home = fm.homeDirectoryForCurrentUser
+            let home = FileManager.default.homeDirectoryForCurrentUser
             self.derivedDataRoot = home
                 .appendingPathComponent("Library/Developer/Xcode/DerivedData")
         }
@@ -164,15 +165,13 @@ public final class XcodeCheckoutLocator: @unchecked Sendable {
     }
 
     private func cachedDerivedData(forKey key: String) -> URL?? {
-        os_unfair_lock_lock(&cacheLock)
-        defer { os_unfair_lock_unlock(&cacheLock) }
-        return derivedDataCache[key]
+        derivedDataCache.withLock { $0[key] }
     }
 
     private func storeDerivedData(_ value: URL?, forKey key: String) {
-        os_unfair_lock_lock(&cacheLock)
-        derivedDataCache[key] = value
-        os_unfair_lock_unlock(&cacheLock)
+        // `value` is a `URL?` variable, so this stores a `nil` entry for a miss
+        // instead of removing the key.
+        derivedDataCache.withLock { $0[key] = value }
     }
 
     private func enumerateDerivedData(matching projectURL: URL) -> URL? {

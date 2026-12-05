@@ -40,7 +40,7 @@ SwiftPM already includes `add-dependency` and [`add-target-dependency`](https://
 | Trace paths to a dependency                  | `spmx why`                                    |
 | Search the package catalog by name           | `spmx search`                                 |
 
-If you only need outdated checks, [swift-outdated](https://github.com/kiliankoe/swift-outdated) is an established alternative that is available in Homebrew core.
+Other tools cover parts of this. If you only need outdated checks, [swift-outdated](https://github.com/kiliankoe/swift-outdated) is an established alternative that is available in Homebrew core. [swift-add](https://github.com/subdigital/swift-add) adds packages by name. spmx combines `add`, `remove`, `outdated`, and `why` in one tool.
 
 ## Install
 

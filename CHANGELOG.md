@@ -4,6 +4,11 @@ All notable changes to [`spmx`](https://github.com/macitch/spmx) are documented 
 
 ## [Unreleased]
 
+### Changed
+
+- `XcodeCheckoutLocator` guards its cache with `OSAllocatedUnfairLock` instead of an `os_unfair_lock` stored property, and is now checked `Sendable`.
+- `Package.resolved` is committed so builds of the executable are reproducible.
+
 ## [0.3.0] — 2026-12-04
 
 ### Changed

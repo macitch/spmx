@@ -21,3 +21,11 @@ jobs:
 
       - name: Test
         run: swift test --parallel
+
+      - name: Tests must not write to the user cache
+        run: |
+          if [ -e "$HOME/Library/Caches/spmx" ]; then
+            echo "::error::swift test wrote to ~/Library/Caches/spmx"
+            find "$HOME/Library/Caches/spmx" -maxdepth 2
+            exit 1
+          fi

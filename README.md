@@ -292,7 +292,7 @@ Scripts/smoke-test.sh
 
 ## Status
 
-This source tree targets **v0.3.0**. Published versions are listed on the [releases page](https://github.com/macitch/spmx/releases); see [CHANGELOG.md](./CHANGELOG.md) for changes. Please [report issues](https://github.com/macitch/spmx/issues) with manifests or project layouts that fail.
+This source tree targets **v0.3.1**. Published versions are listed on the [releases page](https://github.com/macitch/spmx/releases); see [CHANGELOG.md](./CHANGELOG.md) for changes. Please [report issues](https://github.com/macitch/spmx/issues) with manifests or project layouts that fail.
 
 See [ROADMAP.md](./ROADMAP.md) for what's planned through v1.0.
 

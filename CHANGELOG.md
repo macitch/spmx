@@ -4,6 +4,8 @@ All notable changes to [`spmx`](https://github.com/macitch/spmx) are documented 
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-13
+
 ### Fixed
 
 - A failed `swift package resolve` after `add` or `remove` now restores `Package.resolved` together with `Package.swift`. SwiftPM saves the pin file before it downloads binary artifacts and validates traits, so a late failure or a timeout could leave pins for an edit that had been rolled back. A pin file that did not exist before the command is removed again.

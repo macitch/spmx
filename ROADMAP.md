@@ -13,6 +13,7 @@ Other tools cover parts of this space. spmx should be honest about the overlap.
 | Tool | What it covers | How spmx differs |
 |------|----------------|------------------|
 | SwiftPM built-ins (`add-dependency`, `add-target-dependency`, `add-target`, `add-product`) | Manifest edits when you already know the URL, version, and product name | spmx looks the package up by name, picks a version and product, and wires the target in one step. It also removes. |
+| [swift-add](https://github.com/subdigital/swift-add) | Adds a package by GitHub short name or by a name searched in the Swift Package Index, with product selection | Direct overlap with `spmx add`. spmx also removes, and rolls the manifest back when resolution fails. |
 | [swift-outdated](https://github.com/kiliankoe/swift-outdated) | Outdated checks for SwiftPM and Xcode projects, available in Homebrew core | Direct overlap with `spmx outdated`. That command alone is not a reason to choose spmx. |
 | [swift-package-dependencies-check](https://github.com/MarcoEidinger/swift-package-dependencies-check) | A GitHub Action that fails CI when dependencies are outdated | spmx is a local CLI. `outdated --exit-code` covers the CI case without an action. |
 | Graph and audit tools such as spmgraph and Swift Package Audit | Dependency graph rules and health checks | `spmx why` answers one narrow question: which paths lead to this package. |

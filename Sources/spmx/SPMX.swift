@@ -13,7 +13,7 @@ struct SPMX: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "spmx",
         abstract: "The commands Swift Package Manager forgot to ship.",
-        version: "0.3.0",
+        version: "0.3.1",
         subcommands: [
             AddCommand.self,
             RemoveCommand.self,

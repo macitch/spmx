@@ -24,9 +24,9 @@ The reason to use spmx is the combination: name-based `add` with target wiring, 
 
 | Area | Verified status |
 |------|-----------------|
-| Published version | [v0.3.0](https://github.com/macitch/spmx/releases/tag/v0.3.0), with a universal macOS archive and SHA-256 checksum |
-| Source | Tag `v0.3.0`. 394 tests in 52 suites pass locally. |
-| Installation | Homebrew tap at 0.3.0. Mint and source builds also work. |
+| Published version | [v0.3.1](https://github.com/macitch/spmx/releases/tag/v0.3.1), with a universal macOS archive and SHA-256 checksum |
+| Source | Tag `v0.3.1`. 398 tests in 52 suites pass locally. |
+| Installation | Homebrew tap at 0.3.1. Mint and source builds also work. |
 | CI | One `macos-15` job for source. Tap CI smoke-tests the packaged binary on Apple Silicon and Intel. |
 
 Known limits are listed in the [README](README.md). History is in the [CHANGELOG](CHANGELOG.md).
@@ -43,6 +43,14 @@ A new user gets through `add`, `outdated`, `why`, and `remove` on a fresh packag
 
 Still open from this theme: confirm the shortest `add` example for the README, and decide whether more owners belong on the canonical list.
 
+## Released in v0.3.1: reader feedback
+
+Three fixes that came out of a review comment on the launch article.
+
+- A failed resolve restores `Package.resolved` together with `Package.swift`.
+- Core types take their cache location as a required argument, so a test cannot write to the user cache by leaving it out.
+- The smoke test asserts on parsed `outdated --json` output.
+
 ## Now: close reliability gaps
 
 In this order. Each item needs a fixture that shows the failure and the fix.
@@ -51,6 +59,7 @@ In this order. Each item needs a fixture that shows the failure and the fix.
 2. **Report incomplete graphs honestly.** Handle nested workspace group paths, surface unreadable projects, and expose path truncation in `why --json`. Registry edges are traversed or reported as unsupported.
 3. **Match the active manifest.** Account for `Package@swift-*.swift` variants in discovery and editing, or reject them clearly. Include the toolchain in graph-cache validity.
 4. **Consistent project selection.** Align path handling across commands, report ambiguous Xcode lockfiles, and support or reject `outdated --direct` for Xcode projects.
+5. **Verify edits before writing.** Re-parse the edited manifest and confirm that only the edited arrays changed, so "everything else is untouched" is checked at run time and not only by tests.
 
 ## Next: contracts and release verification
 
@@ -58,6 +67,7 @@ Decide these before promising a stable 1.x interface.
 
 - **JSON contract:** documented schemas with a schema version for `outdated`, `why`, and `search`.
 - **Exit-status contract:** defined outcomes for outdated, unknown, incomplete, and no-match results.
+- **Range-aware `outdated`:** separate updates the declared requirement allows from updates outside it, and define which of them `--exit-code` fails on.
 - **Library contract:** which parts of SPMXCore are supported API.
 - **Supported environments:** a tested matrix of Swift toolchains and macOS versions. Decide how long to ship an Intel slice, since current toolchains warn that x86_64 is deprecated. Verify macOS 13 at runtime or raise the minimum.
 - **Release automation:** tagged builds, checksums, version checks, and the Homebrew update in one workflow.

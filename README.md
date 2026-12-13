@@ -253,13 +253,13 @@ Package name resolution uses the [Swift Package Index](https://swiftpackageindex
 
 ### Editing and resolution
 
-`add` and `remove` prepare the manifest edits in memory before writing. By default, they then run `swift package resolve`. If resolution fails, spmx attempts to restore the original `Package.swift` and reports any failure to restore it. This rollback covers the manifest only; changes SwiftPM makes to `Package.resolved` or checkouts are not restored. Resolution does not build or test the project.
+`add` and `remove` prepare the manifest edits in memory before writing. By default, they then run `swift package resolve`. If resolution fails, spmx attempts to restore the original `Package.swift` and `Package.resolved`, and reports any failure to restore either. A `Package.resolved` that did not exist before the command is removed again. Checkouts SwiftPM already fetched are not restored. Resolution does not build or test the project.
 
 Use `--dry-run` to preview edits without writing the manifest or resolving, or `--no-resolve` to write the manifest and handle resolution yourself. A dry-run of `add` still fetches metadata and can update caches and create temporary files.
 
 ### Subprocess limits
 
-Metadata subprocesses have a 30-second execution limit. The default `swift package resolve` step in `add` and `remove` has a 10-minute limit to allow for dependency downloads. Resolution failure, including timeout, triggers the manifest rollback described above.
+Metadata subprocesses have a 30-second execution limit. The default `swift package resolve` step in `add` and `remove` has a 10-minute limit to allow for dependency downloads. Resolution failure, including timeout, triggers the rollback described above.
 
 On timeout or task cancellation, spmx asks the subprocess group to terminate, allows one second for graceful shutdown, then force-stops the group. It waits at most another 250 ms for remaining output. If a command exits but its output pipes stay open for more than one second, spmx applies the same shutdown policy and reports that output may be incomplete. Descendants that deliberately detach from the group cannot be stopped through that group, but their pipes cannot keep spmx waiting indefinitely.
 

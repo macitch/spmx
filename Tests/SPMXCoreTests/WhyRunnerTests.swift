@@ -299,7 +299,7 @@ struct WhyRunnerTests {
         let data = try JSONEncoder().encode(resolvedFile)
         try data.write(to: root.appendingPathComponent("Package.resolved"))
 
-        let r = WhyRunner()
+        let r = WhyRunner(graphBuilder: GraphBuilder(manifestLoader: StubManifestLoader(manifests: [:])))
         do {
             _ = try await r.run(options: .init(
                 path: root.path,
@@ -331,7 +331,7 @@ struct WhyRunnerTests {
             .appendingPathComponent("spmx-why-does-not-exist-\(UUID().uuidString)")
             .path
 
-        let r = WhyRunner()
+        let r = WhyRunner(graphBuilder: GraphBuilder(manifestLoader: StubManifestLoader(manifests: [:])))
         do {
             _ = try await r.run(options: .init(
                 path: bogus,

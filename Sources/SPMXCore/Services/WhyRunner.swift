@@ -136,7 +136,7 @@ public struct WhyRunner: Sendable {
     public init(
         detector: ProjectDetector = ProjectDetector(),
         parser: ResolvedParser = ResolvedParser(),
-        graphBuilder: GraphBuilder = GraphBuilder(),
+        graphBuilder: GraphBuilder,
         checkoutLocator: XcodeCheckoutLocator = XcodeCheckoutLocator()
     ) {
         self.detector = detector

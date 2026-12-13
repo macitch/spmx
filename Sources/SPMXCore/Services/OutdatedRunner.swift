@@ -100,7 +100,7 @@ public struct OutdatedRunner: Sendable {
 
     public init(
         parser: ResolvedParser = ResolvedParser(),
-        fetcher: any VersionFetching = GitVersionFetcher()
+        fetcher: any VersionFetching
     ) {
         self.parser = parser
         self.fetcher = fetcher

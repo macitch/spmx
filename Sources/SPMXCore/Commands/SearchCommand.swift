@@ -29,7 +29,9 @@ public struct SearchCommand: AsyncParsableCommand {
     public init() {}
 
     public func run() async throws {
-        let runner = SearchRunner()
+        let runner = SearchRunner(
+            resolver: PackageListResolver(cacheFile: PackageListResolver.defaultCacheFileURL())
+        )
         let output = try await runner.run(options: .init(
             query: query,
             json: json,

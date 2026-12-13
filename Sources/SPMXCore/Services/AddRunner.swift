@@ -315,7 +315,7 @@ public struct AddRunner: Sendable {
     // MARK: - Init
 
     public init(
-        resolveURL: @escaping @Sendable (String, Bool) async throws -> String = defaultResolveURL,
+        resolveURL: @escaping @Sendable (String, Bool) async throws -> String = unconfiguredResolveURL,
         fetchMetadata: @escaping @Sendable (String, ManifestEditor.VersionRequirement) async throws -> ManifestFetcher.Metadata = defaultFetchMetadata,
         fetchLatestVersion: @escaping @Sendable (String) async throws -> Semver? = defaultFetchLatestVersion,
         interactiveChooser: (@Sendable (String, [PackageListResolver.Match]) async throws -> String)? = nil,
@@ -330,10 +330,22 @@ public struct AddRunner: Sendable {
 
     // MARK: - Default implementations
 
-    /// Wire to real `PackageListResolver.resolve(name:refresh:)`.
-    public static let defaultResolveURL: @Sendable (String, Bool) async throws -> String = { name, refresh in
-        let match = try await PackageListResolver().resolve(name: name, refresh: refresh)
-        return match.url
+    /// Name lookup through `PackageListResolver`, with its catalog cache at `cacheFile`.
+    /// The command layer passes the real cache location; tests inject their own closure.
+    public static func catalogResolveURL(cacheFile: URL) -> @Sendable (String, Bool) async throws -> String {
+        return { name, refresh in
+            let match = try await PackageListResolver(cacheFile: cacheFile).resolve(name: name, refresh: refresh)
+            return match.url
+        }
+    }
+
+    /// Default for `resolveURL`: name lookup is not wired up. An `AddRunner` built
+    /// without a resolver can add by URL, and fails on a bare name instead of reading
+    /// the real catalog cache or the network.
+    public static let unconfiguredResolveURL: @Sendable (String, Bool) async throws -> String = { name, _ in
+        throw AddRunner.Error.resolveFailed(
+            "name lookup is not configured, so '\(name)' cannot be resolved. Pass a URL, or build AddRunner with a resolveURL."
+        )
     }
 
     /// Fetch metadata from the requested version, branch, or revision.

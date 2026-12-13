@@ -66,7 +66,7 @@ public struct GitVersionFetcher: VersionFetching {
         maxConcurrency: Int = 8,
         includePrereleases: Bool = false,
         envExecutable: String = "/usr/bin/env",
-        cacheDirectory: URL = defaultCacheDirectory(),
+        cacheDirectory: URL,
         cacheTTL: TimeInterval = 5 * 60,
         refresh: Bool = false,
         now: @escaping @Sendable () -> Date = { Date() },
@@ -87,6 +87,9 @@ public struct GitVersionFetcher: VersionFetching {
     // MARK: - Default cache location
 
     /// `~/Library/Caches/spmx/versions/` on macOS, XDG-aware on Linux.
+    ///
+    /// Not a default argument on purpose: the command layer passes it explicitly, so a
+    /// test that forgets a cache directory fails to compile instead of writing here.
     public static func defaultCacheDirectory() -> URL {
         let fm = FileManager.default
         #if os(macOS)

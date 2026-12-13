@@ -60,7 +60,7 @@ public struct GraphBuilder: Sendable {
     private let workspaceReader: XcodeWorkspaceReader
 
     public init(
-        manifestLoader: ManifestLoading = DiskCachedManifestLoader(),
+        manifestLoader: ManifestLoading,
         projectReader: XcodeProjectReader = XcodeProjectReader(),
         workspaceReader: XcodeWorkspaceReader = XcodeWorkspaceReader()
     ) {

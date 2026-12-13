@@ -97,12 +97,13 @@ public struct DiskCachedManifestLoader: ManifestLoading {
     ///
     /// - Parameters:
     ///   - runner: Process runner to use for `swift package dump-package`. Tests pass a fake.
-    ///   - cacheDirectory: Where to persist cached dumps. Tests pass a temp dir.
+    ///   - cacheDirectory: Where to persist cached dumps. Required: the command layer passes
+    ///     `defaultCacheDirectory()`, tests pass a temp dir.
     ///   - swiftExecutable: Absolute path to the `swift` binary. Defaults to `/usr/bin/env`
     ///     with a `swift` argument prepended, matching the convention in `GitVersionFetcher`.
     public init(
         runner: ProcessRunning = SystemProcessRunner(),
-        cacheDirectory: URL = DiskCachedManifestLoader.defaultCacheDirectory(),
+        cacheDirectory: URL,
         swiftExecutable: String = "/usr/bin/env"
     ) {
         self.runner = runner

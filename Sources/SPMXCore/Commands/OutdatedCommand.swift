@@ -57,14 +57,16 @@ public struct OutdatedCommand: AsyncParsableCommand {
         let isTTY = TableRenderer.currentStdoutIsTTY()
         let showProgress = isTTY && !json
 
+        // The real cache location is chosen here and nowhere else.
+        let cacheDirectory = GitVersionFetcher.defaultCacheDirectory()
         let fetcher: GitVersionFetcher
         if showProgress {
-            fetcher = GitVersionFetcher(refresh: refresh, onPinComplete: { completed, total in
+            fetcher = GitVersionFetcher(cacheDirectory: cacheDirectory, refresh: refresh, onPinComplete: { completed, total in
                 let msg = "\u{1B}[2K\rFetching versions… \(completed)/\(total)"
                 FileHandle.standardError.write(Data(msg.utf8))
             })
         } else {
-            fetcher = GitVersionFetcher(refresh: refresh)
+            fetcher = GitVersionFetcher(cacheDirectory: cacheDirectory, refresh: refresh)
         }
         let runner = OutdatedRunner(fetcher: fetcher)
         let output = try await runner.run(options: .init(

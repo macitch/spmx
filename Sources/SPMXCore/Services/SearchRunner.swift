@@ -69,7 +69,7 @@ public struct SearchRunner: Sendable {
 
     private let resolver: PackageListResolver
 
-    public init(resolver: PackageListResolver = PackageListResolver()) {
+    public init(resolver: PackageListResolver) {
         self.resolver = resolver
     }
 

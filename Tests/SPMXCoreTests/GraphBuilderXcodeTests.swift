@@ -219,7 +219,7 @@ struct GraphBuilderXcodeTests {
         defer { stage.cleanup() }
 
         let bogus = stage.tmp.appendingPathComponent("Nope.xcodeproj")
-        let builder = GraphBuilder()
+        let builder = GraphBuilder(manifestLoader: stage.manifestLoader())
         let result = await builder.buildFromXcode(projectURL: bogus)
         switch result {
         case .success: Issue.record("expected .projectNotFound, got success")
@@ -238,7 +238,7 @@ struct GraphBuilderXcodeTests {
 
         let bogus = stage.tmp.appendingPathComponent("MyApp.txt")
         try Data().write(to: bogus)
-        let builder = GraphBuilder()
+        let builder = GraphBuilder(manifestLoader: stage.manifestLoader())
         let result = await builder.buildFromXcode(projectURL: bogus)
         switch result {
         case .success: Issue.record("expected .unsupportedExtension, got success")

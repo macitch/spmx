@@ -157,12 +157,13 @@ public struct PackageListResolver: Sendable {
     // MARK: - Init
 
     /// - Parameters:
-    ///   - cacheFile: Where to read/write the cached catalog. Tests pass a tmp URL.
+    ///   - cacheFile: Where to read/write the cached catalog. Required: the command layer
+    ///     passes `defaultCacheFileURL()`, tests pass a tmp URL.
     ///   - cacheTTL: How stale the cache can be before it's re-fetched.
     ///   - fetcher: Closure that fetches bytes from a URL. Injectable for tests.
     ///   - now: Clock for TTL evaluation. Injectable for tests.
     public init(
-        cacheFile: URL = PackageListResolver.defaultCacheFileURL(),
+        cacheFile: URL,
         cacheTTL: TimeInterval = PackageListResolver.defaultCacheTTL,
         fetcher: @Sendable @escaping (URL) async throws -> Data = PackageListResolver.defaultFetcher,
         now: @Sendable @escaping () -> Date = Date.init

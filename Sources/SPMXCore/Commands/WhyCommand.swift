@@ -39,7 +39,10 @@ public struct WhyCommand: AsyncParsableCommand {
                 .colorEnabled
         }()
 
-        let runner = WhyRunner()
+        let manifestLoader = DiskCachedManifestLoader(
+            cacheDirectory: DiskCachedManifestLoader.defaultCacheDirectory()
+        )
+        let runner = WhyRunner(graphBuilder: GraphBuilder(manifestLoader: manifestLoader))
         let output = try await runner.run(options: .init(
             path: path,
             target: package,

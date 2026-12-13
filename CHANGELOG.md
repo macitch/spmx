@@ -4,8 +4,16 @@ All notable changes to [`spmx`](https://github.com/macitch/spmx) are documented 
 
 ## [Unreleased]
 
+### Fixed
+
+- A failed `swift package resolve` after `add` or `remove` now restores `Package.resolved` together with `Package.swift`. SwiftPM saves the pin file before it downloads binary artifacts and validates traits, so a late failure or a timeout could leave pins for an edit that had been rolled back. A pin file that did not exist before the command is removed again.
+
 ### Changed
 
+- Core types no longer default to the real user cache. `GitVersionFetcher`, `DiskCachedManifestLoader`, and `PackageListResolver` take their cache location as a required argument, and `OutdatedRunner`, `GraphBuilder`, `WhyRunner`, and `SearchRunner` take their collaborators explicitly. The commands pass the real locations. CLI behaviour is unchanged.
+- `AddRunner.defaultResolveURL` is replaced by `AddRunner.catalogResolveURL(cacheFile:)`. An `AddRunner` built without a resolver adds by URL and fails on a bare name.
+- `Scripts/smoke-test.sh` asserts on the parsed `outdated --json` output instead of matching the table row, and now needs `python3`.
+- CI fails if `swift test` writes to `~/Library/Caches/spmx`.
 - `XcodeCheckoutLocator` guards its cache with `OSAllocatedUnfairLock` instead of an `os_unfair_lock` stored property, and is now checked `Sendable`.
 - `Package.resolved` is committed so builds of the executable are reproducible.
 

@@ -114,6 +114,96 @@ struct ManifestWriteGuardTests {
         #expect(contents.contains("\"Original\""))
     }
 
+    // MARK: - Package.resolved rollback
+
+    private let originalPins = #"{"pins":[],"version":2}"# + "\n"
+    private let editedPins = #"{"pins":[{"identity":"alamofire"}],"version":2}"# + "\n"
+
+    private func pinURL(for manifest: URL) -> URL {
+        manifest.deletingLastPathComponent().appendingPathComponent("Package.resolved")
+    }
+
+    @Test("failed resolve restores a Package.resolved that SwiftPM already rewrote")
+    func failedResolveRestoresPins() async throws {
+        let url = try stageManifest(originalManifest)
+        defer { cleanup(url) }
+        let pins = pinURL(for: url)
+        try Data(originalPins.utf8).write(to: pins)
+
+        // The resolver saves new pins, then fails (as a binary artifact download would).
+        let edited = editedPins
+        let fake = FakeGuardRunner(
+            exitCode: 1,
+            stderr: "error: failed downloading artifact",
+            onRun: { try? Data(edited.utf8).write(to: pins) }
+        )
+        let editor = try ManifestEditor.parse(source: editedManifest)
+
+        do {
+            try await ManifestWriteGuard(runner: fake).writeAndResolve(editor: editor, to: url)
+            Issue.record("expected ResolveFailure")
+        } catch let err as ManifestWriteGuard.ResolveFailure {
+            #expect(err.revertError == nil)
+            #expect(err.pinRevertError == nil)
+            #expect(err.description.contains("has been restored"))
+        }
+
+        #expect(try String(contentsOf: url, encoding: .utf8) == originalManifest)
+        #expect(try String(contentsOf: pins, encoding: .utf8) == originalPins)
+    }
+
+    @Test("failed resolve removes a Package.resolved that did not exist before")
+    func failedResolveRemovesNewPins() async throws {
+        let url = try stageManifest(originalManifest)
+        defer { cleanup(url) }
+        let pins = pinURL(for: url)
+
+        let edited = editedPins
+        let fake = FakeGuardRunner(
+            exitCode: 1,
+            stderr: "error: failed downloading artifact",
+            onRun: { try? Data(edited.utf8).write(to: pins) }
+        )
+        let editor = try ManifestEditor.parse(source: editedManifest)
+
+        do {
+            try await ManifestWriteGuard(runner: fake).writeAndResolve(editor: editor, to: url)
+            Issue.record("expected ResolveFailure")
+        } catch let err as ManifestWriteGuard.ResolveFailure {
+            #expect(err.pinRevertError == nil)
+        }
+
+        #expect(!FileManager.default.fileExists(atPath: pins.path))
+    }
+
+    @Test("successful resolve keeps the Package.resolved SwiftPM wrote")
+    func successfulResolveKeepsPins() async throws {
+        let url = try stageManifest(originalManifest)
+        defer { cleanup(url) }
+        let pins = pinURL(for: url)
+        try Data(originalPins.utf8).write(to: pins)
+
+        let edited = editedPins
+        let fake = FakeGuardRunner(exitCode: 0, onRun: { try? Data(edited.utf8).write(to: pins) })
+        let editor = try ManifestEditor.parse(source: editedManifest)
+
+        try await ManifestWriteGuard(runner: fake).writeAndResolve(editor: editor, to: url)
+
+        #expect(try String(contentsOf: pins, encoding: .utf8) == editedPins)
+    }
+
+    @Test("a Package.resolved restore failure is reported and does not claim a full rollback")
+    func pinRevertFailureMessage() {
+        let err = ManifestWriteGuard.ResolveFailure(
+            stderr: "something broke",
+            revertError: nil,
+            pinRevertError: "permission denied"
+        )
+        #expect(err.description.contains("Package.resolved could not be restored"))
+        #expect(err.description.contains("permission denied"))
+        #expect(err.description.contains("something broke"))
+    }
+
     @Test("ResolveFailure error mentions restoration")
     func resolveFailureMessage() {
         let err = ManifestWriteGuard.ResolveFailure(stderr: "something broke")

@@ -85,7 +85,11 @@ public struct AddCommand: AsyncParsableCommand {
         }
 
         let guard_ = noResolve ? nil : ManifestWriteGuard()
-        let runner = AddRunner(interactiveChooser: chooser, writeGuard: guard_)
+        let runner = AddRunner(
+            resolveURL: AddRunner.catalogResolveURL(cacheFile: PackageListResolver.defaultCacheFileURL()),
+            interactiveChooser: chooser,
+            writeGuard: guard_
+        )
         let output = try await runner.run(options: .init(
             package: package,
             url: url,
